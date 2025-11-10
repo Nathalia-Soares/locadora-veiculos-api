@@ -4,23 +4,23 @@ const authMiddleware = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
 
   if (!token) {
-    return res.status(401).json({ error: 'No token, authorization denied' });
+    return res.status(401).json({ erro: 'Sem token, autorização negada' });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    const decodificado = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decodificado;
     next();
-  } catch (error) {
-    res.status(401).json({ error: 'Token is not valid' });
+  } catch (erro) {
+    res.status(401).json({ erro: 'Token inválido' });
   }
 };
 
 const adminMiddleware = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (req.user && req.user.tipo_usuario === 'admin') {
     next();
   } else {
-    res.status(403).json({ error: 'Access denied. Admin role required.' });
+    res.status(403).json({ erro: 'Acesso negado. Função de administrador necessária.' });
   }
 };
 

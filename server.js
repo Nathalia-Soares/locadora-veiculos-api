@@ -4,64 +4,65 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
 
-const vehicleRoutes = require('./routes/vehicleRoutes');
-const customerRoutes = require('./routes/customerRoutes');
-const rentalRoutes = require('./routes/rentalRoutes');
-const authRoutes = require('./routes/authRoutes');
+// Importar controllers
+const veiculoController = require('./controllers/veiculoController');
+const clienteController = require('./controllers/clienteController');
+const locacaoController = require('./controllers/locacaoController');
+const authController = require('./controllers/authController');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Security middleware
+// Middleware de segurança
 app.use(helmet());
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100 // limit each IP to 100 requests per windowMs
+// Limitação de taxa
+const limitador = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: 100 // limitar cada IP a 100 requisições por windowMs
 });
-app.use(limiter);
+app.use(limitador);
 
-// CORS configuration
+// Configuração CORS
 app.use(cors({
   origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
   credentials: true
 }));
 
-// Body parsing middleware
+// Middleware de parsing do corpo
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/vehicles', vehicleRoutes);
-app.use('/api/customers', customerRoutes);
-app.use('/api/rentals', rentalRoutes);
+// Rotas
+app.use('/api/auth', authController);
+app.use('/api/veiculos', veiculoController);
+app.use('/api/clientes', clienteController);
+app.use('/api/locacoes', locacaoController);
 
-// Health check endpoint
+// Endpoint de verificação de saúde
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
-    message: 'Car Rental API is running',
+    mensagem: 'API de Locadora de Veículos está rodando',
     timestamp: new Date().toISOString()
   });
 });
 
-// Error handling middleware
+// Middleware de tratamento de erros
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(500).json({ 
-    error: 'Something went wrong!',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
+    erro: 'Algo deu errado!',
+    mensagem: process.env.NODE_ENV === 'development' ? err.message : 'Erro interno do servidor'
   });
 });
 
-// 404 handler
+// Tratador 404
 app.use('*', (req, res) => {
-  res.status(404).json({ error: 'Route not found' });
+  res.status(404).json({ erro: 'Rota não encontrada' });
 });
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`Environment: ${process.env.NODE_ENV}`);
+  console.log(`Servidor rodando na porta ${PORT}`);
+  console.log(`Ambiente: ${process.env.NODE_ENV}`);
 });
